@@ -1,0 +1,43 @@
+# 0/1 Knapsack Blitz — exact solver
+
+A fast, exact 0/1 knapsack solver in pure Python 3.13 (standard library
+only, no network). Built for the make.fun "0/1 Knapsack Blitz: Fastest
+Solver Wins" bounty.
+
+## Run
+
+The program reads the batch from the single `*.in` file in `/input` and
+writes one answer per line to `/output/<same-id>.out`. For local testing:
+
+```sh
+python3 main.py <input.in> <output.out>
+```
+
+Input format: first line `T` (number of cases); per case a line `N W`,
+then `N` lines `weight value`.
+
+## How it solves each case
+
+Every case is guaranteed to meet at least one of four bounds, and the
+solver picks the cheapest exact method for the case at hand:
+
+1. **Pre-filter** — drop items heavier than `W` and items of value 0; if
+   nothing is left (or `W == 0`) the answer is 0; if every usable item
+   fits, the answer is the sum of their values.
+2. **Capacity DP** when `n * W <= 2,000,000` — classic 0/1 DP over
+   capacity, with the inner loop as a reversed Python loop for small `W`
+   and as a reversed-iterator `zip` traversal for larger `W`.
+3. **Value DP** when `n * total_value <= 2,000,000` — DP over total value
+   storing the least weight for each value.
+4. **Meet in the middle** when `n <= 30` — Pareto frontiers of both
+   halves' subset sums are built incrementally (dominated pairs are
+   dropped as they appear) and combined with a two-pointer scan.
+5. **Pareto-frontier DP** as a fallback if no bound above applies.
+
+Fast input parsing (single `read().split()` + `map(int, ...)`) and a
+single joined write keep the overhead per batch low.
+
+## Files
+
+- `main.py` — the solver (the entrypoint).
+- `LICENSE` — MIT.
